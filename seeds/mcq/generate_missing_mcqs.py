@@ -5,7 +5,7 @@ from datetime import datetime
 from pymongo import MongoClient
 
 # Add backend directory to Python path to import gemini service
-sys.path.append(os.path.abspath("backend"))
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "backend"))
 
 from services.gemini_service import generate_python_mcqs
 

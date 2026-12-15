@@ -1,6 +1,6 @@
 """
 Migration: Add course_id to all existing content collections.
-Run once: python migrate_add_course_id.py
+Run once: backend/venv/bin/python seeds/python_core/migrate_add_course_id.py
 
 Safe and idempotent — running twice does nothing extra.
 """

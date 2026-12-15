@@ -4,28 +4,29 @@
 #
 # Run it on the server from the repo checkout, after ./deploy.sh has created backend/venv and backend/.env:
 #
-#   ./seed_all.sh          asks before seeding a database that already has lessons, and for the admin password
-#   ./seed_all.sh --yes    no questions; creates the admin only if ADMIN_PASSWORD is set in the environment
+#   seeds/seed_all.sh          asks before seeding a database that already has lessons, and for the admin password
+#   seeds/seed_all.sh --yes    no questions; creates the admin only if ADMIN_PASSWORD is set in the environment
 #
 # Connects with MONGO_URI from backend/.env, the same database the backend uses.
 
 set -Eeuo pipefail
 
-APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SEEDS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+APP_DIR="$(dirname "$SEEDS_DIR")"
 PY="$APP_DIR/backend/venv/bin/python"
 ENV_FILE="$APP_DIR/backend/.env"
 
 # Order matters: the five lesson phases only upsert (they never delete), exercises are generated
 # from whatever lessons exist, and the course migration runs last so it tags everything with course_id.
 SEEDS=(
-  seed_master_lms.py
-  seed_master_lms_phase2.py
-  seed_master_lms_phase3.py
-  seed_master_lms_phase4a.py
-  seed_master_lms_phase4b.py
-  seed_master_exercises.py
-  backend/seed_practice_interview.py
-  backend/migrate_add_course_id.py
+  seeds/python_core/seed_master_lms.py
+  seeds/python_core/seed_master_lms_phase2.py
+  seeds/python_core/seed_master_lms_phase3.py
+  seeds/python_core/seed_master_lms_phase4a.py
+  seeds/python_core/seed_master_lms_phase4b.py
+  seeds/python_core/seed_master_exercises.py
+  seeds/python_core/seed_practice_interview.py
+  seeds/python_core/migrate_add_course_id.py
 )
 
 if [[ -t 1 ]]; then C_STEP=$'\e[1;34m' C_OK=$'\e[1;32m' C_ERR=$'\e[1;31m' C_OFF=$'\e[0m'; else C_STEP="" C_OK="" C_ERR="" C_OFF=""; fi
@@ -97,14 +98,14 @@ PY
   local s
   for s in "${SEEDS[@]}"; do
     step "$s"
-    "$PY" "$s" || die "$s failed (output above). Fix it and re-run ./seed_all.sh; the steps are safe to repeat."
+    "$PY" "$s" || die "$s failed (output above). Fix it and re-run seeds/seed_all.sh; the steps are safe to repeat."
   done
 
   step "Admin account"
   if [[ -n $admin_pw ]]; then
-    ADMIN_PASSWORD="$admin_pw" "$PY" admin_init.py
+    ADMIN_PASSWORD="$admin_pw" "$PY" seeds/admin_init.py
   else
-    echo "    skipped (run: backend/venv/bin/python admin_init.py)"
+    echo "    skipped (run: backend/venv/bin/python seeds/admin_init.py)"
   fi
 
   step "Database contents"

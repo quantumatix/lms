@@ -48,3 +48,6 @@ venv/
 **/venv/
 .deploy_port
 .deploy/
+
+# Quiz exports taken from a live database (seeds/export_quiz_questions.py --db)
+seeds/quiz_export/*_db.*
